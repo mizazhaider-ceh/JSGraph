@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+<title>JSGraph — JavaScript Intelligence</title>
+<style>
+:root{
+  --bg:#0e1116; --bg-2:#141922; --bg-3:#1a2029; --panel:#11161e;
+  --line:#232b36; --line-2:#2c3643;
+  --txt:#e6edf3; --txt-2:#9aa7b4; --txt-3:#6b7785;
+  --accent:#36d1b7; --accent-2:#3b82f6; --brand:#58a6ff;
+  --sev-crit:#f85149; --sev-high:#fb8500; --sev-med:#e3b341; --sev-low:#3fb950; --info:#6b7785;
+  --link:#3a4858; --radius:9px;
+}
+html[data-theme="light"]{
+  --bg:#f3f5f8; --bg-2:#fff; --bg-3:#eef1f5; --panel:#fff;
+  --line:#dde3ea; --line-2:#cdd6e0; --txt:#1a2029; --txt-2:#4a5663; --txt-3:#78838f; --link:#aebccb;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px}
+.brand img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 7px rgba(54,209,183,.35))}
+.brand b{font-weight:750;letter-spacing:.2px}
+.brand .bt{font-weight:750}.brand .bt .js{color:var(--brand)}
+.brand span{color:var(--txt-3);font-weight:500;font-size:11px;display:block}
+.nav-h{color:var(--txt-3);font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;margin:14px 8px 4px}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;
+  color:var(--txt-2);text-decoration:none;cursor:pointer;font-size:13px}
+.nav a:hover{background:var(--bg-3);color:var(--txt)}
+.nav a.active{background:var(--bg-3);color:var(--txt);box-shadow:inset 2px 0 0 var(--accent)}
+.nav a .count{color:var(--txt-3);font-size:11.5px;font-variant-numeric:tabular-nums}
+.side-foot{margin-top:auto;color:var(--txt-3);font-size:11px;padding:10px 8px;border-top:1px solid var(--line)}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20}
+.top h1{font-size:15px;margin:0}
+.top .sub{color:var(--txt-2);font-size:12px;margin-top:1px}
+.top .spacer{flex:1}
+.search{position:relative}
+.search input{background:var(--bg-2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 11px;font-size:13px;min-width:240px}
+.sres{position:absolute;top:38px;left:0;right:0;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.4);max-height:360px;overflow:auto;z-index:40;display:none}
+.sres.open{display:block}
+.sres .r{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line)}
+.sres .r:hover{background:var(--bg-3)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--bg-3);border:1px solid var(--line);
+  border-radius:999px;padding:5px 11px;font-size:12px;color:var(--txt-2)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--sev-crit)}
+.icon-btn{background:var(--bg-3);border:1px solid var(--line);color:var(--txt-2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px}
+.icon-btn:hover{color:var(--txt);border-color:var(--line-2)}
+select.proj{background:var(--bg-3);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 10px;font-size:13px}
+.content{padding:22px;overflow:auto;flex:1;position:relative}
+.view-title{font-size:19px;margin:0 0 4px}
+.view-desc{color:var(--txt-2);margin:0 0 18px;max-width:820px}
+.legend{display:flex;gap:16px;margin:0 0 16px;flex-wrap:wrap;color:var(--txt-2);font-size:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.grid{display:grid;gap:14px}
+.stat-row{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.card.click{cursor:pointer;transition:border-color .12s,transform .12s}
+.card.click:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card .k{color:var(--txt-3);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.card .v{font-size:25px;font-weight:650;margin-top:5px}
+.card .v small{font-size:13px;color:var(--txt-2);font-weight:400}
+.bar{height:8px;border-radius:4px;background:var(--bg-3);overflow:hidden}
+.bar>i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--txt-3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:var(--bg-2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line-2);color:var(--txt-2);white-space:nowrap}
+.badge.t{text-transform:lowercase;letter-spacing:.2px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.conf{display:inline-flex;align-items:center;gap:7px}
+.conf .bar{width:54px}
+.row-click{cursor:pointer}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{background:var(--bg-2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 11px;font-size:13px}
+.toolbar input{min-width:240px}
+.chip{background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:11.5px;color:var(--txt-2);white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.method{font-weight:700;font-size:11px;padding:2px 7px;border-radius:5px}
+.m-GET{color:#3fb950}.m-POST{color:#58a6ff}.m-PUT{color:#e3b341}.m-PATCH{color:#db6d28}.m-DELETE{color:#f85149}.m-ANY{color:#9aa7b4}
+/* leads */
+.lead{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.lead.sev-critical{border-left:3px solid var(--sev-crit)}
+.lead.sev-high{border-left:3px solid var(--sev-high)}
+.lead.sev-medium{border-left:3px solid var(--sev-med)}
+.lead.sev-low{border-left:3px solid var(--sev-low)}
+.lead.sev-info{border-left:3px solid var(--info)}
+.lead .lh{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.lead .lh:hover{background:var(--bg-2)}
+.lead .score{font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;width:34px;text-align:center}
+.lead .ltitle{flex:1;min-width:0}
+.lead .ltitle b{font-weight:600}
+.lead .ltitle .meta{color:var(--txt-3);font-size:11.5px;margin-top:2px}
+.lead .vclass{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line-2)}
+.lead .lbody{display:none;padding:4px 16px 16px;border-top:1px solid var(--line)}
+.lead.open .lbody{display:block}
+.lead .caret{color:var(--txt-3);transition:transform .15s}
+.lead.open .caret{transform:rotate(90deg)}
+.test{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin-top:10px}
+.test .tt{font-weight:600;font-size:13px}
+.test .td{color:var(--txt-2);font-size:12.5px;margin:3px 0 8px}
+.pl{display:flex;align-items:center;gap:8px;background:var(--bg-3);border:1px solid var(--line);border-radius:6px;padding:5px 9px;margin:4px 0;font-size:12px}
+.pl code{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;color:var(--txt)}
+.pl .cp{cursor:pointer;color:var(--txt-3);font-size:12px;border:none;background:none}
+.pl .cp:hover{color:var(--accent)}
+.refs{color:var(--txt-3);font-size:11.5px;margin-top:7px}
+.refs b{color:var(--txt-2);font-weight:500}
+/* flow explorer */
+.flow-cols{display:grid;grid-template-columns:1fr 210px 1fr;gap:34px;position:relative}
+.flow-col h3{font-size:12.5px;color:var(--txt-2);margin:0 0 10px;font-weight:600}
+.flow-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:8px 11px;margin-bottom:7px;cursor:pointer;font-size:12.5px;transition:border-color .12s,background .12s}
+.flow-item:hover,.flow-item.hot{border-color:var(--accent);background:var(--bg-3)}
+.flow-item .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow-item .ltype{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.flow-item .num{min-width:22px;text-align:right;color:var(--txt-2);font-variant-numeric:tabular-nums}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.links path{fill:none;stroke:var(--link);stroke-opacity:.5}
+svg.links path.hot{stroke:var(--accent);stroke-opacity:.95;stroke-width:1.6}
+/* cytoscape */
+#cy{height:calc(100vh - 230px);min-height:460px;background:var(--bg-2);border:1px solid var(--line);border-radius:10px}
+/* detail */
+.detail{position:fixed;top:0;right:0;height:100vh;width:460px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-18px 0 44px rgba(0,0,0,.34);transform:translateX(100%);transition:transform .18s ease;display:flex;flex-direction:column;z-index:60}
+.detail.open{transform:translateX(0)}
+.detail .dh{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line)}
+.detail .dh .et{color:var(--txt-3);font-size:12px}
+.detail .db{overflow:auto;padding:18px;flex:1}
+.detail h2{font-size:16px;margin:0 0 4px;word-break:break-all}
+.kv{display:grid;grid-template-columns:116px 1fr;gap:6px 12px;margin:12px 0 2px;font-size:13px}
+.kv .k{color:var(--txt-3)}.kv .v{word-break:break-word}
+.sec{margin-top:20px}
+.sec h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt-3);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ev,.rel{background:var(--bg-2);border:1px solid var(--line);border-radius:7px;padding:9px 11px;margin-bottom:7px;font-size:12.5px}
+.ev .src{color:var(--accent);font-size:11.5px}
+.ev pre{margin:7px 0 0;background:var(--bg-3);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow:auto;font-size:11.5px}
+.rel a{cursor:pointer;color:var(--accent);text-decoration:none}
+.empty{color:var(--txt-3);text-align:center;padding:40px;font-size:13px}
+.loading{color:var(--txt-3);padding:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg-3);border:1px solid var(--line-2);color:var(--txt);padding:9px 15px;border-radius:8px;font-size:13px;z-index:90}
+.toast.bad{border-color:var(--sev-high)88}
+pre{white-space:pre-wrap}
+@keyframes pulse{0%{opacity:.4}50%{opacity:1}100%{opacity:.4}}
+.live .dot{animation:pulse 1.6s infinite}
+.feed{position:fixed;bottom:16px;right:16px;width:360px;max-height:52vh;background:var(--panel);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 20px 48px rgba(0,0,0,.4);display:none;flex-direction:column;z-index:70}
+.feed.open{display:flex}
+.feed .dh{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+.feed-body{overflow:auto;padding:8px 12px}
+.fe{font-size:12px;padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:9px}
+.fe:last-child{border:0}.fe .fd{width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none}
+.fe .ft{color:var(--txt-3);font-variant-numeric:tabular-nums;font-size:11px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:95}
+.modal.open{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:20px;width:min(640px,92vw);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal input,.modal textarea{background:var(--bg-2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px;font-size:13px}
+.menu{position:absolute;top:46px;right:84px;background:var(--panel);border:1px solid var(--line-2);border-radius:9px;box-shadow:0 14px 34px rgba(0,0,0,.4);z-index:50;display:none;overflow:hidden}
+.menu.open{display:block}
+.menu a{display:block;padding:9px 16px;color:var(--txt-2);cursor:pointer;font-size:13px;text-decoration:none}
+.menu a:hover{background:var(--bg-3);color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="/assets/logo-mark.svg" alt="" onerror="this.style.display='none'"/>
+      <div><span class="bt"><span class="js">JS</span>Graph</span><span>JavaScript Intelligence</span></div></div>
+    <div class="nav-h">Intelligence</div><div class="nav" id="nav-intel"></div>
+    <div class="nav-h">Attack Surface</div><div class="nav" id="nav-surface"></div>
+    <div class="nav-h">Security</div><div class="nav" id="nav-sec"></div>
+    <div class="nav-h">Reference</div><div class="nav" id="nav-ref"></div>
+    <div class="side-foot" id="foot">loading…</div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><h1 id="top-title">JSGraph</h1><div class="sub" id="top-sub">evidence-driven JavaScript analysis</div></div>
+      <div class="spacer"></div>
+      <div class="search"><input id="gsearch" placeholder="Search nodes…  ( / )" autocomplete="off"/><div class="sres" id="sres"></div></div>
+      <select class="proj" id="projsel" title="Project"></select>
+      <span class="pill" id="live-pill" title="Realtime feed"><span class="dot" id="live-dot" style="background:var(--txt-3)"></span> <span id="live-txt">offline</span></span>
+      <span class="pill" id="risk-pill" title="Highest open lead severity"><span class="dot"></span> <span id="risk-txt">—</span></span>
+      <button class="icon-btn" id="analyzebtn" title="Analyze JavaScript">＋</button>
+      <button class="icon-btn" id="feedbtn" title="Activity feed">⚡</button>
+      <button class="icon-btn" id="exportbtn" title="Export graph">⇩</button>
+      <button class="icon-btn" id="reload" title="Reload graph">⟳</button>
+      <button class="icon-btn" id="themebtn" title="Toggle theme">☾</button>
+    </header>
+    <section class="content" id="content"><div class="loading">Loading…</div></section>
+  </main>
+</div>
+<aside class="detail" id="detail">
+  <div class="dh"><span class="et" id="d-et">Node</span><button class="icon-btn" onclick="closeDetail()">✕</button></div>
+  <div class="db" id="d-body"></div>
+</aside>
+<aside class="feed" id="feed">
+  <div class="dh"><b>Live activity</b><button class="icon-btn" onclick="document.getElementById('feed').classList.remove('open')">✕</button></div>
+  <div class="feed-body" id="feed-body"><div class="empty">Waiting for events… analyze a file to see it here live.</div></div>
+</aside>
+<div class="modal" id="analyze-modal">
+  <div class="modal-box">
+    <div class="dh" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>Analyze JavaScript</b><button class="icon-btn" onclick="document.getElementById('analyze-modal').classList.remove('open')">✕</button></div>
+    <p style="color:var(--txt-2);font-size:12.5px;margin:0 0 12px">Paste a file name and its JavaScript source. JSGraph extracts endpoints, params, deps, secrets and signals, wires up the graph, generates leads and updates this dashboard live. Analyze only applications you are authorized to test.</p>
+    <input id="an-name" placeholder="file name or URL, e.g. app.js" style="width:100%;margin-bottom:8px"/>
+    <input id="an-target" placeholder="target host (optional), e.g. example.com" style="width:100%;margin-bottom:8px"/>
+    <textarea id="an-src" placeholder="paste JavaScript source here…" style="width:100%;height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px"></textarea>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+      <button class="icon-btn" style="width:auto;padding:0 14px" onclick="document.getElementById('analyze-modal').classList.remove('open')">Cancel</button>
+      <button class="icon-btn" id="an-go" style="width:auto;padding:0 16px;color:var(--accent);border-color:var(--accent)">Analyze →</button>
+    </div>
+  </div>
+</div>
+<div class="menu" id="export-menu">
+  <a onclick="doExport('json')">Export JSON</a>
+  <a onclick="doExport('graphml')">Export GraphML</a>
+  <a onclick="doExport('leads')">Export leads (JSON)</a>
+</div>
+<script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js" onerror="window._noCy=1"></script>
+<script>
+const PROJECT0 = new URLSearchParams(location.search).get("project") || "demo";
+let PROJECT = PROJECT0, VIEW = "overview";
+let SCHEMA = {node_types:[], relation_types:[]};
+let MODEL = null, LEADS = [], POSTURE = null, cy = null;
+
+const NODE_COLORS = {
+  target:"#36d1b7", jsfile:"#e3b341", inline_script:"#d4a017", source_map:"#9aa7b4",
+  source_file:"#b08800", function:"#3fb950", class:"#2ea043", variable:"#56d364",
+  endpoint:"#2f81f7", api:"#388bfd", parameter:"#79c0ff", websocket:"#a371f7",
+  route:"#8b5cf6", dependency:"#db6d28", module:"#f0a868", secret:"#f85149",
+  security_signal:"#fb8500", finding:"#ff4d6d", evidence:"#6b7785"
+};
+const SEV = {critical:"var(--sev-crit)",high:"var(--sev-high)",medium:"var(--sev-med)",low:"var(--sev-low)",info:"var(--info)"};
+const SEV_RANK = {critical:4,high:3,medium:2,low:1,info:0};
+const typeColor = t => NODE_COLORS[t] || "#6b7785";
+
+const NAV_INTEL = [["overview","Overview"],["leads","Leads · What to test"],["graph","Graph"],["explorer","Flow Explorer"]];
+const NAV_SURFACE = [["surface","API Surface"],["params","Parameters"],["deps","Dependencies"],["functions","Functions"],["realtime","Realtime / WS"],["routes","Routes"],["files","Files"]];
+const NAV_SEC = [["posture","Security Posture"],["secrets","Secrets"],["signals","Signals"],["findings","Findings"]];
+const NAV_REF = [["ontology","Ontology"]];
+
+async function api(path){const r=await fetch(path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(path+" → "+r.status);return r.json();}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function confBar(c){const p=Math.round((c||0)*100);const col=p>=80?"var(--sev-low)":p>=50?"var(--sev-med)":"var(--sev-high)";return `<span class="conf"><span class="bar"><i style="width:${p}%;background:${col}"></i></span>${p}%</span>`;}
+function sevBadge(s){return `<span class="badge" style="color:${SEV[s]};border-color:${SEV[s]}66">${s}</span>`;}
+function typeBadge(t){return `<span class="badge t" style="color:${typeColor(t)};border-color:${typeColor(t)}44">${t}</span>`;}
+function fmtBytes(n){if(n==null)return "";if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB";}
+function copy(btn,txt){navigator.clipboard&&navigator.clipboard.writeText(txt);btn.textContent="✓";setTimeout(()=>btn.textContent="⧉",900);}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+
+/* ---- model index ---- */
+function indexModel(m){
+  const byId={}, out={}, inc={};
+  m.nodes.forEach(n=>byId[n.id]=n);
+  m.edges.forEach(e=>{(out[e.source_id]=out[e.source_id]||[]).push(e);(inc[e.target_id]=inc[e.target_id]||[]).push(e);});
+  return {...m, byId, out, inc};
+}
+const ofType = t => MODEL.nodes.filter(n=>n.type===t);
+const outOf = id => MODEL.out[id]||[];
+const incOf = id => MODEL.inc[id]||[];
+const leadsFor = id => LEADS.filter(l=>l.target_id===id);
+
+/* ---- nav ---- */
+function renderNav(){
+  const build=list=>list.map(([id,label])=>`<a data-view="${id}" class="${VIEW===id?'active':''}">${label}<span class="count" id="nc-${id}"></span></a>`).join("");
+  nav_intel.innerHTML=build(NAV_INTEL);nav_surface.innerHTML=build(NAV_SURFACE);nav_sec.innerHTML=build(NAV_SEC);nav_ref.innerHTML=build(NAV_REF);
+  document.querySelectorAll(".nav a").forEach(a=>a.onclick=()=>go(a.dataset.view));
+  if(MODEL){
+    const cnt={};MODEL.nodes.forEach(n=>cnt[n.type]=(cnt[n.type]||0)+1);
+    const set=(v,n)=>{const e=document.getElementById("nc-"+v);if(e)e.textContent=n||"";};
+    set("leads",LEADS.length);set("surface",cnt.endpoint);set("params",cnt.parameter);
+    set("deps",(cnt.dependency||0)+(cnt.module||0));set("functions",cnt.function);
+    set("realtime",cnt.websocket);set("routes",cnt.route);set("files",cnt.jsfile);
+    set("secrets",cnt.secret);set("signals",cnt.security_signal);set("findings",(FINDINGS||[]).length);
+  }
+}
+function go(v){VIEW=v;renderNav();render();}
+const nav_intel=document.getElementById("nav-intel"),nav_surface=document.getElementById("nav-surface"),nav_sec=document.getElementById("nav-sec"),nav_ref=document.getElementById("nav-ref");
+
+/* ---- top ---- */
+let FINDINGS=[];
+function refreshTop(){
+  top_title.textContent=PROJECT;
+  const c={};MODEL.nodes.forEach(n=>c[n.type]=(c[n.type]||0)+1);
+  top_sub.textContent=`${MODEL.nodes.length} nodes · ${MODEL.edges.length} edges · ${Object.keys(c).length} types`;
+  foot.innerHTML=`Project <b>${esc(PROJECT)}</b><br>${MODEL.nodes.length} nodes · ${LEADS.length} leads<br><span style="color:var(--txt-3)">live from the graph API</span>`;
+  const worst=LEADS.reduce((a,l)=>Math.max(a,SEV_RANK[l.severity]||0),-1);
+  const names=["info","low","medium","high","critical"];
+  const pill=document.getElementById("risk-pill"),dot=pill.querySelector(".dot");
+  if(worst<0){risk_txt.textContent="no leads";dot.style.background="var(--txt-3)";}
+  else{const s=names[worst];risk_txt.textContent=s+" surface";dot.style.background=SEV[s];}
+}
+const top_title=document.getElementById("top-title"),top_sub=document.getElementById("top-sub"),foot=document.getElementById("foot"),risk_txt=document.getElementById("risk-txt");
+
+/* =========================================================== VIEWS */
+function render(){
+  const c=document.getElementById("content");
+  const fns={overview:vOverview,leads:vLeads,graph:vGraph,explorer:vExplorer,surface:vSurface,
+    params:vParams,deps:vDeps,functions:vFunctions,realtime:vRealtime,routes:vRoutes,files:vFiles,
+    posture:vPosture,secrets:vSecrets,signals:vSignals,findings:vFindings,ontology:vOntology};
+  try{(fns[VIEW]||vOverview)(c);}catch(e){c.innerHTML=`<div class="empty">Error: ${esc(e.message)}</div>`;}
+}
+
+function vOverview(c){
+  const p=POSTURE, cnt=p.counts||{};
+  const stat=(k,v,extra="")=>`<div class="card"><div class="k">${k}</div><div class="v">${v}${extra}</div></div>`;
+  const bysev=p.leads_by_severity||{};
+  const sevOrder=["critical","high","medium","low","info"];
+  const byType=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const maxT=byType.length?byType[0][1]:1;
+  c.innerHTML=`
+    <h2 class="view-title">Overview</h2>
+    <p class="view-desc">A connected, evidence-backed model of the application's JavaScript. Every node traces to a file, line and snippet; the lead engine turns that into ranked testing targets.</p>
+    <div class="grid stat-row" style="margin-bottom:16px">
+      ${stat("Files",cnt.jsfile||0)}${stat("Endpoints",cnt.endpoint||0)}${stat("Parameters",cnt.parameter||0)}
+      ${stat("Functions",cnt.function||0)}${stat("Dependencies",(cnt.dependency||0)+(cnt.module||0))}
+      ${stat("Secrets",p.secrets_total||0,`<small> · ${p.secrets_live||0} live</small>`)}
+      ${stat("Signals",cnt.security_signal||0)}${stat("Leads",p.leads_total||0)}
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card click" onclick="go('leads')">
+        <div class="k" style="margin-bottom:10px">Testing leads by severity</div>
+        ${sevOrder.map(s=>{const n=bysev[s]||0;const max=Math.max(1,...Object.values(bysev));return `
+          <div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+            <span style="width:66px;color:${SEV[s]}">${s}</span>
+            <span class="bar" style="flex:1"><i style="width:${Math.round(n/max*100)}%;background:${SEV[s]}"></i></span>
+            <span style="width:30px;text-align:right">${n}</span></div>`;}).join("")}
+        <div style="color:var(--txt-3);font-size:12px;margin-top:8px">Open the Leads view for the full "what to test" playbook →</div>
+      </div>
+      <div class="card">
+        <div class="k" style="margin-bottom:10px">Nodes by type</div>
+        ${byType.map(([t,n])=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0">
+          <span class="ltype" style="background:${typeColor(t)};width:9px;height:9px;border-radius:50%"></span>
+          <span style="width:130px;color:var(--txt-2)">${t}</span>
+          <span class="bar" style="flex:1"><i style="width:${Math.round(n/maxT*100)}%;background:${typeColor(t)}"></i></span>
+          <span style="width:34px;text-align:right">${n}</span></div>`).join("")||'<div class="empty">No nodes yet.</div>'}
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="k" style="margin-bottom:10px">Top leads</div>
+      ${(p.top_leads||[]).map(leadRow).join("")||'<div class="empty">No leads generated yet.</div>'}
+    </div>`;
+}
+function leadRow(l){return `<div class="row-click" style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)" onclick="go('leads')">
+  <span class="lead score" style="color:${SEV[l.severity]}">${l.score}</span>
+  <span style="flex:1"><b>${esc(l.title)}</b><div style="color:var(--txt-3);font-size:11.5px">${esc(l.vuln_class)}${l.file?` · ${esc(l.file)}:${l.line||""}`:""}</div></span>
+  ${sevBadge(l.severity)}</div>`;}
+
+function vLeads(c){
+  const classes=[...new Set(LEADS.map(l=>l.vuln_class))].sort();
+  c.innerHTML=`
+    <h2 class="view-title">Leads · What to test</h2>
+    <p class="view-desc">Ranked, evidence-anchored testing targets derived from the graph: a vulnerability class to probe, where it lives, why it looks interesting, and concrete techniques, payload starting points and references. Leads are investigation suggestions grounded in observed code, never confirmed findings — adapt payloads to an authorized target and verify.</p>
+    <div class="toolbar">
+      <input id="lq" placeholder="Filter leads…"/>
+      <select id="lsev"><option value="">Any severity</option>${["critical","high","medium","low","info"].map(s=>`<option>${s}</option>`).join("")}</select>
+      <select id="lclass"><option value="">All classes</option>${classes.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
+      <span class="chip">${LEADS.length} leads</span>
+    </div>
+    <div id="leadlist"></div>`;
+  const draw=()=>{
+    const q=lq.value.toLowerCase(),sv=lsev.value,cl=lclass.value;
+    const rows=LEADS.filter(l=>(!sv||l.severity===sv)&&(!cl||l.vuln_class===cl)&&(!q||JSON.stringify(l).toLowerCase().includes(q)));
+    leadlist.innerHTML=rows.map(leadCard).join("")||'<div class="empty">No leads match.</div>';
+    bindLeads();
+  };
+  const lq=document.getElementById("lq"),lsev=document.getElementById("lsev"),lclass=document.getElementById("lclass");
+  lq.oninput=draw;lsev.onchange=draw;lclass.onchange=draw;draw();
+}
+function leadCard(l){
+  return `<div class="lead sev-${l.severity}" data-id="${esc(l.id)}">
+    <div class="lh">
+      <span class="score" style="color:${SEV[l.severity]}">${l.score}</span>
+      <span class="ltitle"><b>${esc(l.title)}</b>
+        <div class="meta">${sevBadge(l.severity)} <span class="vclass" style="color:${typeColor(l.target_type)}">${esc(l.vuln_class)}</span>
+        ${l.file?`· <span class="mono">${esc(l.file)}${l.line?":"+l.line:""}</span>`:""} · conf ${Math.round((l.confidence||0)*100)}%</div></span>
+      <span class="caret">▸</span></div>
+    <div class="lbody">
+      ${l.snippet?`<pre class="mono" style="background:var(--bg-3);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11.5px;margin:10px 0 0">${esc(l.snippet)}</pre>`:""}
+      <div class="chips" style="margin-top:10px">${(l.why||[]).map(w=>`<span class="chip">${esc(w)}</span>`).join("")}</div>
+      ${(l.tests||[]).map(t=>`<div class="test">
+        <div class="tt">${esc(t.technique)}</div><div class="td">${esc(t.detail)}</div>
+        ${(t.payloads||[]).map(p=>`<div class="pl"><code>${esc(p)}</code><button class="cp" title="copy" onclick="event.stopPropagation();copy(this,this.previousElementSibling.textContent)">⧉</button></div>`).join("")}
+        ${(t.refs||[]).length?`<div class="refs"><b>refs:</b> ${t.refs.map(esc).join(" · ")}</div>`:""}
+      </div>`).join("")}
+      <div style="margin-top:12px"><a onclick="openNode('${esc(l.target_id)}')">Open ${esc(l.target_type)} node →</a></div>
+    </div></div>`;
+}
+function bindLeads(){document.querySelectorAll(".lead .lh").forEach(h=>h.onclick=()=>h.parentElement.classList.toggle("open"));}
+
+function vSurface(c){
+  const eps=ofType("endpoint");
+  c.innerHTML=`
+    <h2 class="view-title">API Surface</h2>
+    <p class="view-desc">Every request the JavaScript makes — method, path, host and the parameters tied to it — reconstructed from <code>fetch</code>, <code>axios</code>, <code>XMLHttpRequest</code> and jQuery calls, with the source file and line.</p>
+    <div class="toolbar"><input id="q" placeholder="Search path / host…"/>
+      <select id="fm"><option value="">All methods</option>${["GET","POST","PUT","PATCH","DELETE","ANY"].map(m=>`<option>${m}</option>`).join("")}</select>
+      <span class="chip">${eps.length} endpoints</span></div>
+    <div class="card" style="padding:0"><table><thead><tr><th>Method</th><th>Path</th><th>Host</th><th>Params</th><th>From</th><th>Source</th><th>Conf</th></tr></thead><tbody id="rows"></tbody></table></div>`;
+  const draw=rows=>document.getElementById("rows").innerHTML=rows.map(n=>{
+    const a=n.attributes||{};const m=(a.method||"ANY").toUpperCase();
+    const params=outOf(n.id).filter(e=>e.relation==="HAS_PARAMETER").length;
+    const from=incOf(n.id).filter(e=>e.relation==="REQUESTS").map(e=>MODEL.byId[e.source_id]).filter(Boolean);
+    const ev=n.evidence_head||{};
+    return `<tr class="row-click" onclick="openNode('${n.id}')">
+      <td><span class="method m-${m}">${m}</span></td>
+      <td class="mono">${esc(a.path||n.key)}${a.graphql?' <span class="chip" style="color:#a371f7">graphql</span>':""}</td>
+      <td class="mono" style="color:var(--txt-2)">${esc(a.host||"")}</td>
+      <td>${params?`<span class="chip">${params}</span>`:'<span style="color:var(--txt-3)">—</span>'}</td>
+      <td class="mono" style="color:var(--txt-3)">${from.map(f=>esc(f.label)).join(", ")||"—"}</td>
+      <td class="mono" style="color:var(--txt-3)">${ev.source?esc(ev.source)+":"+(ev.line||""):"—"}</td>
+      <td>${confBar(n.confidence)}</td></tr>`;}).join("")||'<tr><td colspan="7"><div class="empty">No endpoints found.</div></td></tr>';
+  const apply=()=>{const q=document.getElementById("q").value.toLowerCase(),m=document.getElementById("fm").value;
+    draw(eps.filter(n=>{const a=n.attributes||{};return (!m||(a.method||"ANY").toUpperCase()===m)&&(!q||(a.path||n.key).toLowerCase().includes(q)||(a.host||"").toLowerCase().includes(q));}));};
+  document.getElementById("q").oninput=apply;document.getElementById("fm").onchange=apply;draw(eps);
+}
+
+function vParams(c){
+  const ps=ofType("parameter");
+  c.innerHTML=`
+    <h2 class="view-title">Parameters</h2>
+    <p class="view-desc">Every query parameter tied to its endpoint. The lead engine flags names that match IDOR, SSRF, open-redirect, injection and mass-assignment patterns.</p>
+    <div class="toolbar"><input id="q" placeholder="Search parameter…"/><span class="chip">${ps.length} params</span></div>
+    <div class="card" style="padding:0"><table><thead><tr><th>Parameter</th><th>Location</th><th>Endpoint</th><th>Flagged as</th></tr></thead><tbody id="rows"></tbody></table></div>`;
+  const draw=rows=>document.getElementById("rows").innerHTML=rows.map(n=>{
+    const a=n.attributes||{};
+    const ep=incOf(n.id).filter(e=>e.relation==="HAS_PARAMETER").map(e=>MODEL.byId[e.source_id]).filter(Boolean)[0];
+    const flags=leadsFor(n.id);
+    return `<tr class="row-click" onclick="openNode('${n.id}')">
+      <td class="mono">${esc(a.name||n.label)}</td>
+      <td><span class="chip">${esc(a.location||"query")}</span></td>
+      <td class="mono" style="color:var(--txt-2)">${ep?esc(ep.label):"—"}</td>
+      <td>${flags.map(f=>`<span class="badge" style="color:${SEV[f.severity]};border-color:${SEV[f.severity]}55">${esc(f.vuln_class)}</span>`).join(" ")||'<span style="color:var(--txt-3)">—</span>'}</td></tr>`;}).join("")||'<tr><td colspan="4"><div class="empty">No parameters found.</div></td></tr>';
+  const apply=()=>{const q=document.getElementById("q").value.toLowerCase();draw(ps.filter(n=>!q||(n.label||"").toLowerCase().includes(q)));};
+  document.getElementById("q").oninput=apply;draw(ps);
+}
+
+function vDeps(c){
+  const deps=ofType("dependency"),mods=ofType("module");
+  const rows=deps.map(n=>({n,importers:incOf(n.id).length,spec:(n.attributes||{}).spec||""}));
+  rows.sort((a,b)=>b.importers-a.importers);
+  const maxImp=rows.length?Math.max(1,...rows.map(r=>r.importers)):1;
+  c.innerHTML=`
+    <h2 class="view-title">Dependencies</h2>
+    <p class="view-desc">Third-party packages and internal modules the code pulls in, with how many files depend on each. A dependency is never labelled vulnerable without a version and advisory — each row links to a version &amp; advisory check lead.</p>
+    <div class="grid stat-row" style="margin-bottom:16px">
+      <div class="card"><div class="k">External packages</div><div class="v">${deps.length}</div></div>
+      <div class="card"><div class="k">Internal modules</div><div class="v">${mods.length}</div></div>
+      <div class="card"><div class="k">Most imported</div><div class="v" style="font-size:16px">${rows[0]?esc(rows[0].n.label):"—"}</div></div>
+      <div class="card"><div class="k">Import edges</div><div class="v">${MODEL.edges.filter(e=>e.relation==="DEPENDS_ON"||e.relation==="IMPORTS").length}</div></div>
+    </div>
+    <div class="card" style="padding:0;margin-bottom:16px"><table><thead><tr><th>Package</th><th>Importers</th><th>Specifier</th><th>Advisory</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr class="row-click" onclick="openNode('${r.n.id}')">
+        <td class="mono" style="color:${typeColor('dependency')}">${esc(r.n.label)}</td>
+        <td><span class="conf"><span class="bar" style="width:80px"><i style="width:${Math.round(r.importers/maxImp*100)}%;background:${typeColor('dependency')}"></i></span>${r.importers}</span></td>
+        <td class="mono" style="color:var(--txt-3)">${esc(r.spec||"—")}</td>
+        <td><span class="chip">npm audit · osv.dev · searchsploit</span></td></tr>`).join("")||'<tr><td colspan="4"><div class="empty">No external dependencies found.</div></td></tr>'}
+    </tbody></table></div>
+    <div class="card"><div class="k" style="margin-bottom:10px">Internal modules (relative imports)</div>
+      <div class="chips">${mods.map(m=>`<span class="chip row-click" onclick="openNode('${m.id}')" style="cursor:pointer">${esc(m.label)}</span>`).join("")||'<span style="color:var(--txt-3)">none</span>'}</div></div>`;
+}
+
+function vFunctions(c){
+  const fns=ofType("function");
+  c.innerHTML=`
+    <h2 class="view-title">Functions</h2>
+    <p class="view-desc">Declared functions, arrow functions and function expressions, with the file and line they live on.</p>
+    <div class="toolbar"><input id="q" placeholder="Search function…"/><span class="chip">${fns.length} functions</span></div>
+    <div class="card" style="padding:0"><table><thead><tr><th>Name</th><th>Form</th><th>File</th><th>Line</th></tr></thead><tbody id="rows"></tbody></table></div>`;
+  const draw=rows=>document.getElementById("rows").innerHTML=rows.map(n=>{const a=n.attributes||{};return `<tr class="row-click" onclick="openNode('${n.id}')">
+    <td class="mono" style="color:${typeColor('function')}">${esc(a.name||n.label)}</td><td><span class="chip">${esc(a.form||"")}</span></td>
+    <td class="mono" style="color:var(--txt-2)">${esc(a.file||"")}</td><td class="mono" style="color:var(--txt-3)">${a.line||""}</td></tr>`;}).join("")||'<tr><td colspan="4"><div class="empty">No functions found.</div></td></tr>';
+  const apply=()=>{const q=document.getElementById("q").value.toLowerCase();draw(fns.filter(n=>!q||(n.label||"").toLowerCase().includes(q)));};
+  document.getElementById("q").oninput=apply;draw(fns);
+}
+
+function vRealtime(c){
+  const ws=ofType("websocket");
+  c.innerHTML=`
+    <h2 class="view-title">Realtime / WebSockets</h2>
+    <p class="view-desc">WebSocket and socket.io connections the client opens. Realtime channels often under-enforce auth, origin and message trust — each links to a WebSocket security lead.</p>
+    <div class="card" style="padding:0"><table><thead><tr><th>URL</th><th>Library</th><th>Source</th><th>Leads</th></tr></thead><tbody>
+    ${ws.map(n=>{const a=n.attributes||{};const ev=n.evidence_head||{};return `<tr class="row-click" onclick="openNode('${n.id}')">
+      <td class="mono" style="color:${typeColor('websocket')}">${esc(a.url||n.label)}</td><td><span class="chip">${esc(a.lib||"WebSocket")}</span></td>
+      <td class="mono" style="color:var(--txt-3)">${ev.source?esc(ev.source)+":"+(ev.line||""):"—"}</td>
+      <td>${leadsFor(n.id).map(l=>sevBadge(l.severity)).join(" ")||"—"}</td></tr>`;}).join("")||'<tr><td colspan="4"><div class="empty">No websocket connections found.</div></td></tr>'}
+    </tbody></table></div>`;
+}
+
+function vRoutes(c){
+  const rs=ofType("route");
+  c.innerHTML=`
+    <h2 class="view-title">Client Routes</h2>
+    <p class="view-desc">Client-side application routes referenced in the JavaScript — a map of the SPA's navigable surface.</p>
+    <div class="card"><div class="chips">${rs.map(n=>`<span class="chip row-click" style="cursor:pointer" onclick="openNode('${n.id}')"><span class="ltype" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${typeColor('route')};margin-right:6px"></span>${esc(n.label)}</span>`).join("")||'<span style="color:var(--txt-3)">No routes found.</span>'}</div></div>`;
+}
+
+function vFiles(c){
+  const files=ofType("jsfile").concat(ofType("inline_script"));
+  c.innerHTML=`
+    <h2 class="view-title">Files</h2>
+    <p class="view-desc">Every analyzed JavaScript source, with what was extracted from each. Click a file to see its full breakdown and evidence.</p>
+    <div class="card" style="padding:0"><table><thead><tr><th>File</th><th>Size</th><th>Endpoints</th><th>Functions</th><th>Deps</th><th>Secrets</th><th>Signals</th></tr></thead><tbody>
+    ${files.map(n=>{const a=n.attributes||{};const byType={};outOf(n.id).forEach(e=>{const t=(MODEL.byId[e.target_id]||{}).type;byType[t]=(byType[t]||0)+1;});
+      const cell=(t,col)=>byType[t]?`<span style="color:${col}">${byType[t]}</span>`:'<span style="color:var(--txt-3)">0</span>';
+      return `<tr class="row-click" onclick="openNode('${n.id}')">
+        <td class="mono" style="color:${typeColor('jsfile')}">${esc(n.label)}</td>
+        <td class="mono" style="color:var(--txt-3)">${fmtBytes(a.bytes)}</td>
+        <td>${cell('endpoint',typeColor('endpoint'))}</td><td>${cell('function',typeColor('function'))}</td>
+        <td>${cell('dependency',typeColor('dependency'))}</td><td>${cell('secret',typeColor('secret'))}</td>
+        <td>${cell('security_signal',typeColor('security_signal'))}</td></tr>`;}).join("")||'<tr><td colspan="7"><div class="empty">No files analyzed.</div></td></tr>'}
+    </tbody></table></div>`;
+}
+
+function vPosture(c){
+  const p=POSTURE,bysev=p.leads_by_severity||{},bycl=p.leads_by_class||{};
+  const sevOrder=["critical","high","medium","low","info"];
+  const cls=Object.entries(bycl).sort((a,b)=>b[1]-a[1]);const maxc=cls.length?cls[0][1]:1;
+  c.innerHTML=`
+    <h2 class="view-title">Security Posture</h2>
+    <p class="view-desc">A one-glance read on the application's client-side risk surface, aggregated from the lead engine.</p>
+    <div class="grid stat-row" style="margin-bottom:16px">
+      ${sevOrder.map(s=>`<div class="card click" onclick="go('leads')"><div class="k" style="color:${SEV[s]}">${s}</div><div class="v">${bysev[s]||0}</div></div>`).join("")}
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card"><div class="k" style="margin-bottom:10px">Leads by vulnerability class</div>
+        ${cls.map(([k,n])=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0">
+          <span style="width:190px;color:var(--txt-2);font-size:12.5px">${esc(k)}</span>
+          <span class="bar" style="flex:1"><i style="width:${Math.round(n/maxc*100)}%;background:var(--accent)"></i></span>
+          <span style="width:28px;text-align:right">${n}</span></div>`).join("")||'<div class="empty">No leads.</div>'}</div>
+      <div class="card"><div class="k" style="margin-bottom:10px">Exposure</div>
+        <div class="kv"><div class="k">Secrets total</div><div class="v">${p.secrets_total||0}</div>
+          <div class="k">Live-looking</div><div class="v" style="color:${p.secrets_live?'var(--sev-crit)':'var(--txt-2)'}">${p.secrets_live||0}</div>
+          <div class="k">Security signals</div><div class="v">${(p.counts||{}).security_signal||0}</div>
+          <div class="k">Reported findings</div><div class="v">${FINDINGS.length}</div>
+          <div class="k">Total leads</div><div class="v">${p.leads_total||0}</div></div>
+        <div style="margin-top:12px"><a onclick="go('secrets')">Secrets →</a> &nbsp; <a onclick="go('signals')">Signals →</a> &nbsp; <a onclick="go('findings')">Findings →</a></div></div>
+    </div>`;
+}
+
+function vSecrets(c){
+  const ss=ofType("secret");
+  c.innerHTML=`
+    <h2 class="view-title">Secrets</h2>
+    <p class="view-desc">Credential-looking values found in the JavaScript, masked and classified as live or likely placeholder. A placeholder never becomes a finding; confirm any value before reporting, and never use discovered credentials beyond authorized scope.</p>
+    <div class="card" style="padding:0"><table><thead><tr><th>Type</th><th>Value</th><th>Classification</th><th>Source</th><th>Conf</th></tr></thead><tbody>
+    ${ss.map(n=>{const a=n.attributes||{};const ev=n.evidence_head||{};const ph=a.likely_placeholder;
+      return `<tr class="row-click" onclick="openNode('${n.id}')">
+        <td style="color:${typeColor('secret')}">${esc(a.type||n.label)}</td>
+        <td class="mono">${esc(a.masked||"")}</td>
+        <td>${ph?'<span class="badge" style="color:var(--sev-low);border-color:var(--sev-low)55">placeholder?</span>':'<span class="badge" style="color:var(--sev-crit);border-color:var(--sev-crit)66">live-looking</span>'}</td>
+        <td class="mono" style="color:var(--txt-3)">${ev.source?esc(ev.source)+":"+(ev.line||""):"—"}</td>
+        <td>${confBar(n.confidence)}</td></tr>`;}).join("")||'<tr><td colspan="5"><div class="empty">No secrets detected.</div></td></tr>'}
+    </tbody></table></div>`;
+}
+
+function vSignals(c){
+  const sig=ofType("security_signal");
+  const groups={};sig.forEach(n=>{const k=(n.attributes||{}).signal||n.label;(groups[k]=groups[k]||[]).push(n);});
+  c.innerHTML=`
+    <h2 class="view-title">Security Signals</h2>
+    <p class="view-desc">Static sinks and risky patterns observed in the source — DOM XSS sinks, dynamic code execution, insecure redirects, wildcard postMessage, sensitive web-storage use. These are investigation leads with source evidence, not confirmed vulnerabilities.</p>
+    ${Object.entries(groups).map(([k,arr])=>{const l=leadsFor(arr[0].id)[0];const sev=l?l.severity:"info";
+      return `<div class="card" style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b>${esc(k)}</b> ${sevBadge(sev)} <span class="chip">${arr.length}</span>
+          <span style="flex:1"></span>${l?`<span style="color:var(--txt-3);font-size:12px">${esc(l.vuln_class)}</span>`:""}</div>
+        ${arr.map(n=>{const ev=n.evidence_head||{};return `<div class="rel row-click" onclick="openNode('${n.id}')">
+          <span class="mono" style="color:var(--accent)">${ev.source?esc(ev.source)+":"+(ev.line||""):esc(n.label)}</span>
+          ${ev.snippet?`<pre class="mono" style="margin:6px 0 0;background:var(--bg-3);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:11.5px">${esc(ev.snippet)}</pre>`:""}</div>`;}).join("")}
+      </div>`;}).join("")||'<div class="empty">No security signals detected.</div>'}`;
+}
+
+function vFindings(c){
+  const order={critical:0,high:1,medium:2,low:3,info:4};
+  const f=[...FINDINGS].sort((a,b)=>(order[a.severity]??5)-(order[b.severity]??5));
+  c.innerHTML=`
+    <h2 class="view-title">Findings</h2>
+    <p class="view-desc">Recorded security findings, evidence-backed and ordered by severity. Secrets that look live are promoted to findings automatically; everything else is a lead until verified.</p>
+    <div class="card" style="padding:0"><table><thead><tr><th>Severity</th><th>Finding</th><th>Category</th><th>Status</th><th>Conf</th></tr></thead><tbody>
+    ${f.map(n=>`<tr class="row-click" onclick="${n.node_id?`openNode('${n.node_id}')`:''}">
+      <td>${sevBadge(n.severity)}</td><td>${esc(n.title)}</td>
+      <td><span class="chip">${esc(n.category||"")}</span></td><td><span class="chip">${esc(n.status||"")}</span></td>
+      <td>${confBar(n.confidence)}</td></tr>`).join("")||'<tr><td colspan="5"><div class="empty">No findings yet.</div></td></tr>'}
+    </tbody></table></div>`;
+}
+
+function vOntology(c){
+  c.innerHTML=`
+    <h2 class="view-title">Ontology</h2>
+    <p class="view-desc">The node and relationship types JSGraph models. Every node is one of these types; every edge one of these relations.</p>
+    <div class="card" style="margin-bottom:14px"><div class="k" style="margin-bottom:10px">Node types (${SCHEMA.node_types.length})</div>
+      <div class="chips">${SCHEMA.node_types.map(t=>`<span class="chip"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${typeColor(t)};margin-right:6px"></span>${esc(t)}</span>`).join("")}</div></div>
+    <div class="card"><div class="k" style="margin-bottom:10px">Relationships (${SCHEMA.relation_types.length})</div>
+      <div class="chips">${SCHEMA.relation_types.map(r=>`<span class="chip mono">${esc(r)}</span>`).join("")}</div></div>`;
+}
+
+/* ---- flow explorer ---- */
+function vExplorer(c){
+  const srcMap={},relMap={},tgtMap={};
+  MODEL.edges.forEach(e=>{srcMap[e.source_id]=(srcMap[e.source_id]||0)+1;relMap[e.relation]=(relMap[e.relation]||0)+1;tgtMap[e.target_id]=(tgtMap[e.target_id]||0)+1;});
+  const src=Object.keys(srcMap).map(id=>({id,n:srcMap[id],node:MODEL.byId[id]})).filter(x=>x.node).sort((a,b)=>b.n-a.n).slice(0,26);
+  const rel=Object.entries(relMap).sort((a,b)=>b[1]-a[1]);
+  const tgt=Object.keys(tgtMap).map(id=>({id,n:tgtMap[id],node:MODEL.byId[id]})).filter(x=>x.node).sort((a,b)=>b.n-a.n).slice(0,26);
+  const box=(stage,id,type,label,n)=>`<div class="flow-item" data-stage="${stage}" data-id="${esc(id)}">
+    <span class="lbl"><span class="ltype" style="background:${type==='rel'?'var(--accent-2)':typeColor(type)}"></span>${esc(label)}</span><span class="num">${n}</span></div>`;
+  c.innerHTML=`
+    <h2 class="view-title">Flow Explorer</h2>
+    <p class="view-desc">From each source node, through the relationship that connects it, to the node it reaches. Hover any box to trace its paths; click a source or target to open it.</p>
+    <div class="legend"><span><i style="background:var(--brand)"></i> source</span><span><i style="background:var(--accent-2)"></i> relationship</span><span><i style="background:var(--accent)"></i> target</span></div>
+    <div class="flow-cols" id="flow"><svg class="links" id="svglinks"></svg>
+      <div class="flow-col"><h3>Sources (${src.length})</h3>${src.map(x=>box("s",x.id,x.node.type,x.node.label,x.n)).join("")||'<div class="empty">—</div>'}</div>
+      <div class="flow-col"><h3>Relationships (${rel.length})</h3>${rel.map(([r,n])=>box("r",r,"rel",r,n)).join("")||'<div class="empty">—</div>'}</div>
+      <div class="flow-col"><h3>Targets (${tgt.length})</h3>${tgt.map(x=>box("t",x.id,x.node.type,x.node.label,x.n)).join("")||'<div class="empty">—</div>'}</div>
+    </div>`;
+  requestAnimationFrame(()=>drawFlow(src,tgt));
+}
+function cssq(s){return String(s).replace(/["\\]/g,"\\$&");}
+function drawFlow(src,tgt){
+  const flow=document.getElementById("flow"),svg=document.getElementById("svglinks");if(!flow)return;
+  const b=flow.getBoundingClientRect();
+  const center=sel=>{const e=flow.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();
+    return {left:{x:r.left-b.left,y:r.top-b.top+r.height/2},right:{x:r.right-b.left,y:r.top-b.top+r.height/2}};};
+  let paths="";const seen=new Set();
+  MODEL.edges.forEach(e=>{
+    const s=center(`[data-stage="s"][data-id="${cssq(e.source_id)}"]`);
+    const r=center(`[data-stage="r"][data-id="${cssq(e.relation)}"]`);
+    const t=center(`[data-stage="t"][data-id="${cssq(e.target_id)}"]`);
+    if(s&&r){const k="s"+e.source_id+e.relation;if(!seen.has(k)){seen.add(k);paths+=bez(s.right,r.left,e.source_id,e.relation);}}
+    if(r&&t){const k="t"+e.relation+e.target_id;if(!seen.has(k)){seen.add(k);paths+=bez(r.right,t.left,e.relation,e.target_id);}}
+  });
+  svg.innerHTML=paths;
+  flow.querySelectorAll(".flow-item").forEach(it=>{
+    it.onmouseenter=()=>trace(it,true);it.onmouseleave=()=>trace(it,false);
+    it.onclick=()=>{if(it.dataset.stage!=="r")openNode(it.dataset.id);};});
+}
+function bez(a,b,ida,idb){const mx=(a.x+b.x)/2;return `<path d="M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}" data-a="${esc(ida)}" data-b="${esc(idb)}"></path>`;}
+function trace(item,on){const id=item.dataset.id;document.querySelectorAll("#svglinks path").forEach(p=>{if(p.dataset.a===id||p.dataset.b===id)p.classList.toggle("hot",on);});item.classList.toggle("hot",on);}
+
+/* ---- cytoscape graph ---- */
+function vGraph(c){
+  if(window._noCy||typeof cytoscape==="undefined"){
+    c.innerHTML=`<h2 class="view-title">Graph</h2><div class="empty">Interactive graph needs the Cytoscape library (CDN). It could not load here — the Flow Explorer works fully offline and shows the same relationships.</div>`;return;}
+  const types=[...new Set(MODEL.nodes.map(n=>n.type))].sort();
+  c.innerHTML=`
+    <h2 class="view-title">Graph</h2>
+    <p class="view-desc">The full interactive relationship graph. Zoom, pan and drag; click any node for its evidence. Filter by type and change the layout.</p>
+    <div class="toolbar">
+      <select id="lay"><option value="cose">Force (cose)</option><option value="concentric">Concentric</option><option value="breadthfirst">Hierarchy</option><option value="grid">Grid</option></select>
+      <select id="tf"><option value="">All types</option>${types.map(t=>`<option>${t}</option>`).join("")}</select>
+      <button class="icon-btn" id="fit" style="width:auto;padding:0 12px">Fit</button>
+      <span class="chip" id="gc"></span>
+    </div>
+    <div class="legend">${types.map(t=>`<span><i style="background:${typeColor(t)}"></i>${t}</span>`).join("")}</div>
+    <div id="cy"></div>`;
+  const build=filterType=>{
+    const ns=MODEL.nodes.filter(n=>!filterType||n.type===filterType);
+    const ids=new Set(ns.map(n=>n.id));
+    const es=MODEL.edges.filter(e=>ids.has(e.source_id)&&ids.has(e.target_id));
+    document.getElementById("gc").textContent=`${ns.length} nodes · ${es.length} edges`;
+    return [...ns.map(n=>({data:{id:n.id,label:n.label,type:n.type}})),
+            ...es.map(e=>({data:{id:e.id,source:e.source_id,target:e.target_id,rel:e.relation}}))];
+  };
+  const mk=(els,layout)=>{
+    if(cy){cy.destroy();cy=null;}
+    cy=cytoscape({container:document.getElementById("cy"),elements:els,
+      style:[
+        {selector:"node",style:{"background-color":ele=>typeColor(ele.data("type")),"label":"data(label)",
+          "font-size":"7px","color":getComputedStyle(document.documentElement).getPropertyValue("--txt-2"),
+          "text-valign":"bottom","text-margin-y":"3px","width":"16px","height":"16px","text-max-width":"90px","text-wrap":"ellipsis"}},
+        {selector:"edge",style:{"width":1,"line-color":"#3a4858","target-arrow-color":"#3a4858",
+          "target-arrow-shape":"triangle","arrow-scale":.7,"curve-style":"bezier","opacity":.6}},
+        {selector:":selected",style:{"border-width":2,"border-color":"#36d1b7","line-color":"#36d1b7","target-arrow-color":"#36d1b7","opacity":1}},
+      ],
+      layout:{name:layout,animate:false,fit:true,padding:30,...(layout==="cose"?{idealEdgeLength:60,nodeRepulsion:9000}:{})}});
+    cy.on("tap","node",ev=>openNode(ev.target.id()));
+  };
+  mk(build(""),"cose");
+  document.getElementById("tf").onchange=e=>mk(build(e.target.value),document.getElementById("lay").value);
+  document.getElementById("lay").onchange=e=>mk(build(document.getElementById("tf").value),e.target.value);
+  document.getElementById("fit").onclick=()=>cy&&cy.fit(null,30);
+}
+
+/* ---- detail panel ---- */
+async function openNode(id){
+  const d=document.getElementById("detail"),body=document.getElementById("d-body");
+  d.classList.add("open");body.innerHTML='<div class="loading">Loading…</div>';
+  try{
+    const n=await api(`/api/${PROJECT}/nodes/${encodeURIComponent(id)}`);
+    document.getElementById("d-et").textContent=(n.type||"node").toUpperCase();
+    const attrs=Object.entries(n.attributes||{}).filter(([k])=>!k.startsWith("_")&&k!=="counts"&&k!=="raw");
+    const neigh=n.neighbors||{edges:[],nodes:{}};
+    const rels=(neigh.edges||[]).map(e=>{const other=e.source_id===n.id?e.target_id:e.source_id;const dir=e.source_id===n.id?"→":"←";const on=neigh.nodes[other];
+      return `<div class="rel"><span style="color:var(--txt-3)">${esc(e.relation)}</span> ${dir} <a onclick="openNode('${other}')">${on?esc(on.type+":"+on.label):esc(other)}</a><span style="float:right">${confBar(e.confidence)}</span></div>`;}).join("");
+    const ev=(n.evidence||[]);
+    const myLeads=leadsFor(n.id);
+    body.innerHTML=`
+      <h2>${esc(n.label||n.key)}</h2>
+      <div style="margin-bottom:4px">${typeBadge(n.type)} ${confBar(n.confidence)}</div>
+      <div class="kv">
+        <div class="k">Identity key</div><div class="v mono">${esc(n.key)}</div>
+        <div class="k">Observations</div><div class="v">${n.observation_count}</div>
+        <div class="k">Evidence</div><div class="v">${ev.length}</div>
+        <div class="k">First seen</div><div class="v mono" style="color:var(--txt-3)">${esc((n.first_seen||"").slice(0,19))}</div>
+        <div class="k">Last seen</div><div class="v mono" style="color:var(--txt-3)">${esc((n.last_seen||"").slice(0,19))}</div>
+      </div>
+      ${myLeads.length?`<div class="sec"><h4>Testing leads (${myLeads.length})</h4>${myLeads.map(l=>`<div class="rel"><span class="lead score" style="color:${SEV[l.severity]};width:auto;margin-right:8px">${l.score}</span><b>${esc(l.vuln_class)}</b> ${sevBadge(l.severity)}<div style="color:var(--txt-3);font-size:12px;margin-top:4px">${esc((l.why||[])[0]||"")}</div><div style="margin-top:6px"><a onclick="go('leads')">see playbook →</a></div></div>`).join("")}</div>`:""}
+      ${attackCmds(n)}
+      ${attrs.length?`<div class="sec"><h4>Attributes</h4><div class="kv">${attrs.map(([k,v])=>`<div class="k">${esc(k)}</div><div class="v mono">${esc(typeof v==="object"?JSON.stringify(v):v)}</div>`).join("")}</div></div>`:""}
+      <div class="sec"><h4>Evidence (${ev.length})</h4>${ev.map(e=>`<div class="ev"><span class="src mono">${esc(e.source||"")}${e.line?":"+e.line:""}</span> <span style="color:var(--txt-3)">· ${esc(e.analyzer||"")}</span>${e.snippet?`<pre class="mono">${esc(e.snippet)}</pre>`:""}</div>`).join("")||'<div style="color:var(--txt-3);font-size:12.5px">No source evidence recorded.</div>'}</div>
+      <div class="sec"><h4>Relationships (${(neigh.edges||[]).length})</h4>${rels||'<div style="color:var(--txt-3);font-size:12.5px">None.</div>'}</div>`;
+  }catch(e){body.innerHTML=`<div class="empty">Could not load node: ${esc(e.message)}</div>`;}
+}
+function closeDetail(){document.getElementById("detail").classList.remove("open");}
+
+/* ---- global search ---- */
+const gs=document.getElementById("gsearch"),sres=document.getElementById("sres");
+gs.oninput=()=>{const q=gs.value.toLowerCase().trim();if(!q||!MODEL){sres.classList.remove("open");return;}
+  const hits=MODEL.nodes.filter(n=>(n.label||"").toLowerCase().includes(q)||(n.key||"").toLowerCase().includes(q)).slice(0,30);
+  sres.innerHTML=hits.map(n=>`<div class="r" onclick="pick('${n.id}')"><span class="ltype" style="width:8px;height:8px;border-radius:50%;background:${typeColor(n.type)}"></span><span class="mono" style="flex:1">${esc(n.label)}</span><span class="badge t" style="color:${typeColor(n.type)}">${n.type}</span></div>`).join("")||'<div class="r" style="color:var(--txt-3)">no matches</div>';
+  sres.classList.add("open");};
+gs.onblur=()=>setTimeout(()=>sres.classList.remove("open"),180);
+function pick(id){sres.classList.remove("open");gs.value="";openNode(id);}
+
+/* ---- theme ---- */
+document.getElementById("themebtn").onclick=()=>{const h=document.documentElement;const t=h.dataset.theme==="dark"?"light":"dark";h.dataset.theme=t;
+  document.getElementById("themebtn").textContent=t==="dark"?"☾":"☀";if(VIEW==="graph"||VIEW==="explorer")render();};
+window.addEventListener("resize",()=>{if(VIEW==="explorer")render();});
+document.getElementById("reload").onclick=()=>boot();
+
+/* ---- realtime ---- */
+let WS=null,FEED=[];
+function connectWS(){
+  if(WS){try{WS.close();}catch(e){}}
+  const proto=location.protocol==="https:"?"wss":"ws";
+  WS=new WebSocket(`${proto}://${location.host}/ws/${encodeURIComponent(PROJECT)}`);
+  const dot=document.getElementById("live-dot"),txt=document.getElementById("live-txt"),pill=document.getElementById("live-pill");
+  WS.onopen=()=>{dot.style.background="var(--sev-low)";txt.textContent="live";pill.classList.add("live");};
+  WS.onclose=()=>{dot.style.background="var(--txt-3)";txt.textContent="offline";pill.classList.remove("live");setTimeout(connectWS,3000);};
+  WS.onmessage=m=>{try{onEvent(JSON.parse(m.data));}catch(e){}};
+}
+function onEvent(ev){
+  if(ev.event==="ping"||ev.event==="connected")return;
+  FEED.unshift(ev);FEED=FEED.slice(0,100);
+  const col=ev.event==="file.analyzed"?"var(--sev-low)":ev.event==="posture"?"var(--sev-med)":"var(--accent-2)";
+  let label;
+  if(ev.event==="file.analyzed"){const c=ev.counts||{};label=`analyzed <span class="mono">${esc(ev.file||"")}</span> <span style="color:var(--txt-3)">· ${Object.entries(c).filter(([,v])=>v).map(([k,v])=>v+" "+k).join(", ")||"no items"}</span>`;}
+  else if(ev.event==="posture"){label=`posture · ${ev.leads_total} leads, ${ev.secrets_live} live secrets`;}
+  else label=esc(ev.event||"event");
+  const body=document.getElementById("feed-body");
+  if(FEED.length===1)body.innerHTML="";
+  body.insertAdjacentHTML("afterbegin",`<div class="fe"><span class="fd" style="background:${col}"></span><div><div>${label}</div><div class="ft">${esc((ev.ts||"").slice(11,19))} UTC</div></div></div>`);
+  clearTimeout(window._rfr);window._rfr=setTimeout(()=>reloadData(true),900);
+}
+document.getElementById("feedbtn").onclick=()=>document.getElementById("feed").classList.toggle("open");
+
+/* ---- analyze from the browser ---- */
+document.getElementById("analyzebtn").onclick=()=>{document.getElementById("analyze-modal").classList.add("open");document.getElementById("an-name").focus();};
+document.getElementById("an-go").onclick=async()=>{
+  const name=document.getElementById("an-name").value.trim(),src=document.getElementById("an-src").value,target=document.getElementById("an-target").value.trim();
+  if(!name||!src){toast("Need a file name and source");return;}
+  try{
+    const r=await fetch(`/api/${PROJECT}/analyze`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,source:src,target:target||null})});
+    if(!r.ok)throw new Error(await r.text());
+    const res=await r.json();
+    toast(`Analyzed ${name} · ${Object.values(res.counts||{}).reduce((a,b)=>a+b,0)} items`);
+    document.getElementById("analyze-modal").classList.remove("open");
+    document.getElementById("an-src").value="";document.getElementById("an-name").value="";
+    document.getElementById("feed").classList.add("open");
+    await reloadData(true);
+  }catch(e){toast("Analyze failed: "+e.message,true);}
+};
+
+/* ---- export ---- */
+document.getElementById("exportbtn").onclick=e=>{e.stopPropagation();document.getElementById("export-menu").classList.toggle("open");};
+document.addEventListener("click",e=>{if(!e.target.closest("#export-menu")&&e.target.id!=="exportbtn")document.getElementById("export-menu").classList.remove("open");});
+async function doExport(kind){
+  document.getElementById("export-menu").classList.remove("open");
+  let url,fname;
+  if(kind==="leads"){url=`/api/${PROJECT}/leads?limit=5000`;fname=`${PROJECT}-leads.json`;}
+  else{url=`/api/${PROJECT}/export?fmt=${kind}`;fname=`${PROJECT}.${kind==="graphml"?"graphml":"json"}`;}
+  try{const r=await fetch(url);const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;a.click();toast("Exported "+fname);}
+  catch(e){toast("Export failed",true);}
+}
+
+/* ---- attack command helpers ---- */
+function attackCmds(n){
+  if(n.type!=="endpoint")return "";
+  const a=n.attributes||{};const m=(a.method||"GET").toUpperCase();
+  const host=a.host?(a.host.startsWith("http")?a.host:"https://"+a.host):"https://TARGET";
+  const path=a.path||n.key;const full=host.replace(/\/$/,"")+(path.startsWith("/")?path:"/"+path);
+  const params=outOf(n.id).filter(e=>e.relation==="HAS_PARAMETER").map(e=>(MODEL.byId[e.target_id]||{}).label).filter(Boolean);
+  const cmds=[];
+  cmds.push(["curl",`curl -sS -X ${m} '${full}'`+(m!=="GET"?" -H 'Content-Type: application/json' -d '{}'":"")]);
+  if(params.length)cmds.push(["ffuf (params)",`ffuf -u '${full}?${params[0]}=FUZZ' -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt`]);
+  cmds.push(["nuclei",`echo '${full}' | nuclei -dast -silent`]);
+  if(a.graphql)cmds.push(["graphql introspection",`curl -sS '${full}' -H 'Content-Type: application/json' -d '{"query":"{__schema{types{name}}}"}'`]);
+  return `<div class="sec"><h4>Attack commands</h4>${cmds.map(([t,c])=>`<div class="pl"><code>${esc(c)}</code><button class="cp" title="copy" onclick="copy(this,this.previousElementSibling.textContent)">⧉</button></div><div style="color:var(--txt-3);font-size:11px;margin:-2px 0 6px 2px">${esc(t)}</div>`).join("")}</div>`;
+}
+
+/* ---- keyboard shortcuts ---- */
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"){if(e.key==="Escape")e.target.blur();return;}
+  if(e.key==="/"){e.preventDefault();gs.focus();}
+  else if(e.key==="Escape"){closeDetail();document.getElementById("analyze-modal").classList.remove("open");}
+  else if(e.key==="a"){document.getElementById("analyzebtn").click();}
+  else if(e.key==="f"){document.getElementById("feedbtn").click();}
+});
+
+async function reloadData(quiet){
+  try{
+    const [m,l,p,f]=await Promise.all([api(`/api/${PROJECT}/model`),api(`/api/${PROJECT}/leads`),api(`/api/${PROJECT}/posture`),api(`/api/${PROJECT}/findings`)]);
+    MODEL=indexModel(m);LEADS=l;POSTURE=p;FINDINGS=f;renderNav();refreshTop();if(!quiet||!document.getElementById("detail").classList.contains("open"))render();
+  }catch(e){if(!quiet)toast("Reload failed",true);}
+}
+
+/* ---- boot ---- */
+async function loadProjects(){const sel=document.getElementById("projsel");sel.innerHTML=`<option selected>${esc(PROJECT)}</option>`;
+  sel.onchange=()=>{PROJECT=sel.value;location.search="?project="+encodeURIComponent(PROJECT);};}
+async function boot(){
+  try{SCHEMA=await api(`/api/schema`);}catch(e){}
+  try{
+    const [m,l,p,f]=await Promise.all([api(`/api/${PROJECT}/model`),api(`/api/${PROJECT}/leads`),api(`/api/${PROJECT}/posture`),api(`/api/${PROJECT}/findings`)]);
+    MODEL=indexModel(m);LEADS=l;POSTURE=p;FINDINGS=f;
+  }catch(e){document.getElementById("content").innerHTML=`<div class="empty">Could not reach the API: ${esc(e.message)}</div>`;return;}
+  await loadProjects();renderNav();refreshTop();render();connectWS();
+}
+boot();
+</script>
+</body>
+</html>
